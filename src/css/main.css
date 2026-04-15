@@ -1,0 +1,620 @@
+/* ============================================================
+   Lab7 · Ciencias Naturales — Hoja de estilos principal
+   Complementa Tailwind CSS con animaciones, transiciones y
+   estilos de componentes personalizados.
+   Paleta NotebookLM: #F9FAFB / #F3F4F6 / #1F2937 / #64748B / #8FBC8F
+   ============================================================ */
+
+/* ── Reset base ───────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: #F9FAFB;
+  color: #1F2937;
+  line-height: 1.5;
+}
+
+/* ── Sidebar transition ───────────────────────────────────── */
+.sidebar-transition {
+  transition: width 300ms ease-in-out, transform 300ms ease-in-out;
+}
+
+.sidebar-collapsed {
+  width: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 768px) {
+  #sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100%;
+    z-index: 50;
+    transform: translateX(-100%);
+  }
+  #sidebar.open {
+    transform: translateX(0);
+  }
+}
+
+/* ── Bitácora panel transition ────────────────────────────── */
+.bitacora-transition {
+  transition: transform 300ms ease-in-out;
+}
+
+#bitacora-panel.open {
+  transform: translateX(0);
+}
+
+/* ── Navegación: estado activo ───────────────────────────── */
+.nav-link.active {
+  background-color: #F3F4F6;
+  color: #1F2937;
+  font-weight: 500;
+}
+
+.nav-link.active .w-1\.5 {
+  background-color: #64748B;
+}
+
+/* ── Módulo view ──────────────────────────────────────────── */
+.module-view {
+  animation: fadeIn 250ms ease-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Modal animation ─────────────────────────────────────── */
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.96) translateY(8px); }
+  to   { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.animate-modal {
+  animation: modalIn 250ms ease-out;
+}
+
+/* ── Sliders personalizados ──────────────────────────────── */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: #E5E7EB;
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+  transition: background 200ms;
+}
+
+input[type="range"]:focus {
+  outline: 2px solid #64748B;
+  outline-offset: 3px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #64748B;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.15);
+  cursor: pointer;
+  transition: background 150ms, transform 150ms;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  background: #475569;
+  transform: scale(1.15);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #64748B;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0,0,0,.15);
+  cursor: pointer;
+}
+
+/* ── Canvas containers ───────────────────────────────────── */
+.canvas-wrapper {
+  position: relative;
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+/* ── Tarjetas de datos (data cards) ──────────────────────── */
+.data-card {
+  background: #fff;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  padding: 1rem;
+  box-shadow: 0 1px 3px rgba(0,0,0,.05);
+  transition: border-color 200ms, box-shadow 200ms;
+}
+
+.data-card:hover {
+  border-color: #94A3B8;
+  box-shadow: 0 4px 12px rgba(0,0,0,.07);
+}
+
+/* ── Formula display ─────────────────────────────────────── */
+.formula-block {
+  background: #F3F4F6;
+  border-left: 3px solid #64748B;
+  border-radius: 0 8px 8px 0;
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  color: #374151;
+}
+
+/* ── Tooltips ────────────────────────────────────────────── */
+[data-tooltip] {
+  position: relative;
+  cursor: help;
+}
+
+[data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1F2937;
+  color: #fff;
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  padding: 0.375rem 0.625rem;
+  border-radius: 6px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms;
+  z-index: 100;
+  max-width: 220px;
+  white-space: normal;
+  text-align: center;
+}
+
+[data-tooltip]:hover::after,
+[data-tooltip]:focus::after {
+  opacity: 1;
+}
+
+/* ── Drag & Drop ─────────────────────────────────────────── */
+.draggable-item {
+  cursor: grab;
+  transition: transform 150ms, box-shadow 150ms, opacity 150ms;
+  user-select: none;
+}
+
+.draggable-item:active {
+  cursor: grabbing;
+  transform: scale(1.05);
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+  opacity: 0.9;
+  z-index: 999;
+}
+
+.drop-zone {
+  border: 2px dashed #E5E7EB;
+  border-radius: 10px;
+  transition: border-color 200ms, background 200ms;
+  min-height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drop-zone.drag-over {
+  border-color: #64748B;
+  background: #F8FAFC;
+}
+
+.drop-zone.accepted {
+  border-color: #8FBC8F;
+  background: #EDF7ED;
+}
+
+.drop-zone.rejected {
+  border-color: #DC2626;
+  background: #FEF2F2;
+}
+
+/* ── Badges de ley ────────────────────────────────────────── */
+.law-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+}
+
+/* ── Indicador de partículas (canvas overlay) ─────────────── */
+.particle-count-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(31,41,55,.7);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  padding: 0.25rem 0.5rem;
+  border-radius: 6px;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+
+/* ── Mini-gráficos ───────────────────────────────────────── */
+.mini-chart-canvas {
+  width: 100%;
+  height: 100px;
+  display: block;
+}
+
+.chart-label {
+  font-size: 0.6875rem;
+  fill: #6B7280;
+  font-family: 'Inter', sans-serif;
+}
+
+.chart-axis {
+  stroke: #E5E7EB;
+  stroke-width: 1;
+}
+
+.chart-line {
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ── Vector arrows (Física) ─────────────────────────────── */
+.vector-arrow {
+  cursor: grab;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.15));
+  transition: filter 150ms;
+}
+
+.vector-arrow:hover {
+  filter: drop-shadow(0 2px 6px rgba(0,0,0,.25));
+}
+
+/* ── Inmunología: barreras ────────────────────────────────── */
+.barrier-primary   { --barrier-color: #8FBC8F; }
+.barrier-secondary { --barrier-color: #D97706; }
+.barrier-tertiary  { --barrier-color: #64748B; }
+
+.barrier-btn {
+  border: 2px solid var(--barrier-color);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--barrier-color);
+  background: transparent;
+  cursor: pointer;
+  transition: background 200ms, color 200ms;
+}
+
+.barrier-btn:hover, .barrier-btn.active {
+  background: var(--barrier-color);
+  color: #fff;
+}
+
+/* ── Bitácora: textarea ───────────────────────────────────── */
+.bitacora-textarea {
+  width: 100%;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  padding: 0.625rem 0.75rem;
+  font-size: 0.8125rem;
+  font-family: 'Inter', sans-serif;
+  color: #1F2937;
+  background: #F9FAFB;
+  resize: vertical;
+  min-height: 80px;
+  transition: border-color 200ms, box-shadow 200ms;
+}
+
+.bitacora-textarea:focus {
+  outline: none;
+  border-color: #64748B;
+  box-shadow: 0 0 0 3px rgba(100,116,139,.12);
+  background: #fff;
+}
+
+/* ── Scrollbar personalizado ─────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
+
+/* ── Focus rings accesibles ──────────────────────────────── */
+:focus-visible {
+  outline: 2px solid #64748B;
+  outline-offset: 2px;
+}
+
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* ── Tabla de datos ───────────────────────────────────────── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8125rem;
+}
+
+.data-table th {
+  background: #F3F4F6;
+  color: #374151;
+  font-weight: 600;
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.data-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid #F3F4F6;
+  color: #374151;
+}
+
+.data-table tr:hover td {
+  background: #F9FAFB;
+}
+
+/* ── Animaciones temáticas ────────────────────────────────── */
+@keyframes pulse-sage {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(143,188,143,.4); }
+  50%       { box-shadow: 0 0 0 8px rgba(143,188,143,0); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-4px); }
+  40%       { transform: translateX(4px); }
+  60%       { transform: translateX(-3px); }
+  80%       { transform: translateX(3px); }
+}
+
+@keyframes bouncePath {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-4px); }
+}
+
+.animate-pulse-sage { animation: pulse-sage 2s ease-in-out infinite; }
+.animate-shake      { animation: shake 0.4s ease-in-out; }
+.animate-bounce-path{ animation: bouncePath 1s ease-in-out infinite; }
+
+/* ── Responsive adjustments ──────────────────────────────── */
+@media (max-width: 640px) {
+  .canvas-wrapper canvas { height: 200px !important; }
+  #bitacora-panel { width: 100%; }
+}
+
+@media (min-width: 1280px) {
+  #module-canvas { padding: 2rem 3rem; }
+}
+
+/* ── Print styles ────────────────────────────────────────── */
+@media print {
+  #sidebar, #bitacora-panel, #modal-overlay, header { display: none !important; }
+  #module-canvas { overflow: visible !important; }
+  .module-view { break-inside: avoid; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DARK MODE
+   Se activa añadiendo la clase 'dark' al elemento <html>
+   ═══════════════════════════════════════════════════════════ */
+html.dark body {
+  background-color: #0F172A;
+  color: #E2E8F0;
+}
+
+/* Superficies principales */
+html.dark #sidebar,
+html.dark header,
+html.dark #bitacora-panel {
+  background-color: #1E293B;
+  border-color: #334155;
+}
+
+html.dark #module-canvas { background-color: #0F172A; }
+
+/* Modal */
+html.dark #modal-box { background-color: #1E293B; border-color: #334155; }
+html.dark #modal-overlay { background-color: rgba(0,0,0,.6); }
+
+/* ── Tailwind utility overrides ─ */
+html.dark .bg-white   { background-color: #1E293B; }
+html.dark .bg-cream   { background-color: #0F172A; }
+html.dark .bg-panel   { background-color: #273549; }
+html.dark .bg-gray-50 { background-color: #1a2a3d; }
+html.dark .bg-gray-100{ background-color: #273549; }
+html.dark .bg-blue-50 { background-color: #1e2d45; }
+html.dark .bg-amber-50{ background-color: #2a2215; }
+html.dark .bg-sage-bg { background-color: #172b1f; }
+html.dark .bg-danger-bg{background-color: #2a1515; }
+html.dark .bg-amber-bg { background-color: #2a2010; }
+
+html.dark .border-border,
+html.dark .border-blue-100,
+html.dark .border-amber-100,
+html.dark .border-green-100,
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-blue-200,
+html.dark .border-amber-200,
+html.dark .border-green-200 { border-color: #334155; }
+
+/* ── Text ─ */
+html.dark .text-carbon    { color: #F1F5F9; }
+html.dark .text-carbon-lt { color: #CBD5E1; }
+html.dark .text-muted     { color: #94A3B8; }
+
+/* ── Componentes custom ─ */
+html.dark .data-card {
+  background-color: #1E293B;
+  border-color: #334155;
+}
+html.dark .canvas-wrapper {
+  background-color: #1a2535;
+  border-color: #334155;
+}
+html.dark .formula-block {
+  background-color: #0F172A;
+  border-color: #475569;
+  color: #CBD5E1;
+}
+html.dark .bitacora-textarea {
+  background-color: #0F172A;
+  border-color: #334155;
+  color: #E2E8F0;
+}
+html.dark .bitacora-textarea:focus {
+  background-color: #1E293B;
+  border-color: #64748B;
+  box-shadow: 0 0 0 3px rgba(100,116,139,.2);
+}
+
+/* ── Tablas ─ */
+html.dark .data-table th {
+  background-color: #0F172A;
+  color: #CBD5E1;
+  border-color: #334155;
+}
+html.dark .data-table td {
+  border-color: #1E293B;
+  color: #CBD5E1;
+}
+html.dark .data-table tr:hover td { background-color: #1E293B; }
+
+/* ── Navegación ─ */
+html.dark .nav-link.active {
+  background-color: #0F172A;
+  color: #F1F5F9;
+}
+html.dark .nav-link:hover,
+html.dark .nav-group-toggle:hover { background-color: #0F172A; }
+
+/* ── Inputs ─ */
+html.dark input[type="range"] { background: #334155; }
+html.dark input[type="range"]::-webkit-slider-thumb { border-color: #1E293B; }
+html.dark input[type="text"],
+html.dark input[type="number"],
+html.dark select,
+html.dark textarea {
+  background-color: #0F172A;
+  border-color: #334155;
+  color: #E2E8F0;
+}
+
+/* ── Drag & Drop ─ */
+html.dark .drop-zone { border-color: #334155; }
+html.dark .drop-zone.drag-over { border-color: #64748B; background: #1E293B; }
+
+/* ── Scrollbar ─ */
+html.dark ::-webkit-scrollbar-thumb { background: #475569; }
+html.dark ::-webkit-scrollbar-thumb:hover { background: #64748B; }
+
+/* ── Module cards (home) ─ */
+html.dark .module-card { background-color: #1E293B; border-color: #334155; }
+html.dark .module-card:hover { border-color: #64748B; }
+
+/* ── Study module ─ */
+html.dark .study-card { background-color: #1E293B; border-color: #334155; }
+html.dark .study-tab-bar { background-color: #1E293B; }
+
+/* ── Botón Bitácora toggle ─ */
+html.dark #btn-toggle-bitacora {
+  background-color: #1E293B;
+  border-color: #334155;
+}
+
+/* ── Details/summary (bibliografía) ─ */
+html.dark details { background-color: #1E293B; border-color: #334155; }
+
+/* ══════════════════════════════════════════════════════════
+   MÓDULO ESTUDIO — estilos propios
+   ══════════════════════════════════════════════════════════ */
+
+/* ── Tabs de estudio ────────────────────────────────────── */
+.study-tab {
+  color: #6B7280;
+  background: transparent;
+}
+.study-tab.active {
+  background: #fff;
+  color: #1F2937;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+}
+html.dark .study-tab.active {
+  background: #0F172A;
+  color: #F1F5F9;
+}
+html.dark .study-tab { color: #94A3B8; }
+
+/* ── Flashcards ─────────────────────────────────────────── */
+.flashcard-inner {
+  cursor: pointer;
+}
+.flashcard-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+html.dark .flashcard-face.flashcard-front {
+  background-color: #1a2d45 !important;
+  border-color: #334155 !important;
+}
+
+/* ── Quiz options ───────────────────────────────────────── */
+html.dark .quiz-opt {
+  background-color: #1E293B;
+  color: #CBD5E1;
+  border-color: #334155;
+}
+html.dark .quiz-opt:not([disabled]):hover {
+  background-color: #273549;
+  border-color: #64748B;
+}
+
+/* ── Study card backgrounds in dark mode ─ */
+html.dark .study-card .bg-blue-50,
+html.dark .study-card .bg-amber-50,
+html.dark .study-card .bg-sage-bg,
+html.dark .study-card .bg-gray-50 { background-color: #0F172A; }
+
+html.dark .study-card .bg-amber-50.border-amber-200 { border-color: #4a3520 !important; }
+html.dark .study-card .bg-blue-50.border-blue-100 { border-color: #1e3a5f !important; }
+html.dark .study-card .bg-sage-bg.border-green-100 { border-color: #1a3a25 !important; }
+html.dark .study-card .bg-gray-50.border-gray-100 { border-color: #2a3a4a !important; }

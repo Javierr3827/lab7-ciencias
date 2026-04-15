@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Lab7: Herramientas interactivas de Ciencias Naturales para 7° Básico — MINEDUC Chile" />
+  <title>Lab7 · Ciencias Naturales 7° Básico</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            cream:        '#F9FAFB',
+            panel:        '#F3F4F6',
+            border:       '#E5E7EB',
+            carbon:       '#1F2937',
+            'carbon-lt':  '#374151',
+            muted:        '#6B7280',
+            'slate-acc':  '#64748B',
+            'slate-lt':   '#94A3B8',
+            sage:         '#8FBC8F',
+            'sage-dk':    '#5E9A5E',
+            'sage-bg':    '#EDF7ED',
+            amber:        '#D97706',
+            'amber-bg':   '#FFFBEB',
+            danger:       '#DC2626',
+            'danger-bg':  '#FEF2F2',
+          },
+          boxShadow: {
+            card:  '0 1px 3px 0 rgba(0,0,0,.06), 0 1px 2px -1px rgba(0,0,0,.04)',
+            panel: '0 4px 16px 0 rgba(0,0,0,.08)',
+          },
+          transitionDuration: { DEFAULT: '300ms' },
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX (fórmulas matemáticas) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+
+  <!-- Estilos personalizados -->
+  <link rel="stylesheet" href="src/css/main.css" />
+  <!-- Dark mode: aplica antes de renderizar para evitar flash blanco -->
+  <script>if(localStorage.getItem('lab7_dark')==='true')document.documentElement.classList.add('dark');</script>
+
+  <!-- Dark Mode overrides — DEBE ir después del script de Tailwind CDN para ganar en la cascada -->
+  <style id="dark-mode-styles">
+    html.dark body                    { background-color:#0F172A; color:#E2E8F0; }
+    html.dark #sidebar                { background-color:#1E293B; border-color:#334155; }
+    html.dark header                  { background-color:#1E293B; border-color:#334155; }
+    html.dark #module-canvas          { background-color:#0F172A; }
+    html.dark #bitacora-panel         { background-color:#1E293B; border-color:#334155; }
+    html.dark #modal-box              { background-color:#1E293B; border-color:#334155; }
+    html.dark #modal-overlay          { background-color:rgba(0,0,0,.6); }
+    /* Tailwind utility overrides */
+    html.dark .bg-white               { background-color:#1E293B; }
+    html.dark .bg-cream               { background-color:#0F172A; }
+    html.dark .bg-panel               { background-color:#273549; }
+    html.dark .bg-gray-50             { background-color:#1a2a3d; }
+    html.dark .bg-gray-100            { background-color:#273549; }
+    html.dark .bg-blue-50             { background-color:#1e2d45; }
+    html.dark .bg-amber-50            { background-color:#2a2215; }
+    html.dark .bg-amber-bg            { background-color:#2a2010; }
+    html.dark .bg-sage-bg             { background-color:#172b1f; }
+    html.dark .bg-danger-bg           { background-color:#2a1515; }
+    html.dark .border-border          { border-color:#334155; }
+    html.dark .border-blue-100,
+    html.dark .border-amber-100,
+    html.dark .border-green-100,
+    html.dark .border-gray-100,
+    html.dark .border-blue-200,
+    html.dark .border-amber-200,
+    html.dark .border-green-200,
+    html.dark .border-gray-200        { border-color:#334155; }
+    html.dark .text-carbon            { color:#F1F5F9; }
+    html.dark .text-carbon-lt         { color:#CBD5E1; }
+    html.dark .text-muted             { color:#94A3B8; }
+    /* Components */
+    html.dark .data-card              { background-color:#1E293B; border-color:#334155; }
+    html.dark .canvas-wrapper         { background-color:#1a2535; border-color:#334155; }
+    html.dark .formula-block          { background-color:#0F172A; border-color:#475569; color:#CBD5E1; }
+    html.dark .bitacora-textarea      { background-color:#0F172A; border-color:#334155; color:#E2E8F0; }
+    html.dark .data-table th          { background-color:#0F172A; color:#CBD5E1; border-color:#334155; }
+    html.dark .data-table td          { border-color:#1E293B; color:#CBD5E1; }
+    html.dark .data-table tr:hover td { background-color:#1E293B; }
+    html.dark .nav-link.active        { background-color:#0F172A; color:#F1F5F9; }
+    html.dark .nav-link:hover,
+    html.dark .nav-group-toggle:hover { background-color:#0F172A; }
+    html.dark .module-card            { background-color:#1E293B; border-color:#334155; }
+    html.dark .module-card:hover      { border-color:#64748B; }
+    html.dark .study-card             { background-color:#1E293B; border-color:#334155; }
+    html.dark .study-tab.active       { background-color:#0F172A; color:#F1F5F9; }
+    html.dark .study-tab              { color:#94A3B8; }
+    html.dark .study-tab-bar          { background-color:#1E293B; }
+    html.dark .quiz-opt               { background-color:#1E293B; border-color:#334155; color:#CBD5E1; }
+    html.dark input[type="range"]     { background:#334155; }
+    html.dark .drop-zone              { border-color:#334155; }
+    html.dark details                 { background-color:#1E293B; border-color:#334155; }
+    html.dark #btn-toggle-bitacora    { background-color:#1E293B; border-color:#334155; }
+    html.dark ::-webkit-scrollbar-thumb       { background:#475569; }
+    html.dark ::-webkit-scrollbar-thumb:hover { background:#64748B; }
+  </style>
+</head>
+
+<body class="h-full bg-cream font-sans text-carbon antialiased overflow-hidden">
+
+<!-- ═══════════════════════════════════════════════════════════
+     LAYOUT PRINCIPAL: sidebar + canvas central + panel bitácora
+════════════════════════════════════════════════════════════ -->
+<div id="app-shell" class="flex h-full">
+
+  <!-- ── SIDEBAR DE NAVEGACIÓN ──────────────────────────── -->
+  <aside
+    id="sidebar"
+    role="navigation"
+    aria-label="Módulos del laboratorio"
+    class="sidebar-transition flex flex-col bg-white border-r border-border shadow-card
+           w-64 min-h-full overflow-y-auto overflow-x-hidden shrink-0 z-30"
+  >
+    <!-- Logo / Header -->
+    <div class="flex items-center gap-3 px-5 py-4 border-b border-border">
+      <div class="w-8 h-8 rounded-lg bg-carbon flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 text-cream" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+            d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15M14.25 3.104c.251.023.501.05.75.082M19.8 15l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.607L5 14.5m14.8.5l1.398 5.8M5 14.5l-1.398 5.8" />
+        </svg>
+      </div>
+      <div class="min-w-0">
+        <p class="font-semibold text-sm text-carbon leading-tight truncate">Lab7</p>
+        <p class="text-xs text-muted leading-tight">Ciencias Naturales · 7°B</p>
+      </div>
+      <!-- Botón colapsar sidebar (móvil) -->
+      <button
+        id="btn-collapse-sidebar"
+        aria-label="Colapsar menú lateral"
+        class="ml-auto p-1 rounded-md text-muted hover:bg-panel transition-colors"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Bienvenida / Sesión -->
+    <div class="px-5 py-3 border-b border-border">
+      <p class="text-xs text-muted mb-1">Estudiante activo</p>
+      <div class="flex items-center gap-2">
+        <div class="w-6 h-6 rounded-full bg-slate-acc/20 flex items-center justify-center text-xs font-medium text-slate-acc">
+          E
+        </div>
+        <span id="student-name" class="text-sm font-medium text-carbon">Estudiante</span>
+      </div>
+    </div>
+
+    <!-- Módulos de navegación -->
+    <nav class="flex-1 px-3 py-4 space-y-1" aria-label="Menú principal de módulos">
+
+      <!-- MÓDULO QUÍMICA -->
+      <div class="nav-group">
+        <button
+          class="nav-group-toggle w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
+                 text-carbon-lt hover:bg-panel transition-colors group"
+          aria-expanded="true"
+          aria-controls="nav-quimica"
+        >
+          <span class="w-6 h-6 rounded-md bg-blue-50 flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-3.5 h-3.5 text-slate-acc" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.153-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+            </svg>
+          </span>
+          <span class="flex-1 text-left">Química</span>
+          <svg class="w-3.5 h-3.5 text-muted transition-transform group-[.open]:rotate-180 chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+        <ul id="nav-quimica" class="mt-1 space-y-0.5 pl-4">
+          <li>
+            <a href="#quimica/gases" class="nav-link flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-muted hover:text-carbon hover:bg-panel transition-colors" data-module="quimica/gases" aria-label="Simulador de Gases Ideales">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-lt" aria-hidden="true"></span>
+              Gases Ideales
+            </a>
+          </li>
+          <li>
+            <a href="#quimica/mezclas" class="nav-link flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-muted hover:text-carbon hover:bg-panel transition-colors" data-module="quimica/mezclas" aria-label="Mesa de Separación de Mezclas">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-lt" aria-hidden="true"></span>
+              Mesa de Separación
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- MÓDULO FÍSICA -->
+      <div class="nav-group">
+        <button
+          class="nav-group-toggle w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
+                 text-carbon-lt hover:bg-panel transition-colors group"
+          aria-expanded="false"
+          aria-controls="nav-fisica"
+        >
+          <span class="w-6 h-6 rounded-md bg-amber-50 flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-3.5 h-3.5 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </span>
+          <span class="flex-1 text-left">Física</span>
+          <svg class="w-3.5 h-3.5 text-muted transition-transform group-[.open]:rotate-180 chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+        <ul id="nav-fisica" class="mt-1 space-y-0.5 pl-4 hidden">
+          <li>
+            <a href="#fisica/fuerzas" class="nav-link flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-muted hover:text-carbon hover:bg-panel transition-colors" data-module="fisica/fuerzas">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-lt" aria-hidden="true"></span>
+              Lab. de Fuerzas
+            </a>
+          </li>
+          <li>
+            <a href="#fisica/tectonico" class="nav-link flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-muted hover:text-carbon hover:bg-panel transition-colors" data-module="fisica/tectonico">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-lt" aria-hidden="true"></span>
+              Visor Tectónico
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- MÓDULO BIOLOGÍA -->
+      <div class="nav-group">
+        <button
+          class="nav-group-toggle w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
+                 text-carbon-lt hover:bg-panel transition-colors group"
+          aria-expanded="false"
+          aria-controls="nav-bio"
+        >
+          <span class="w-6 h-6 rounded-md bg-sage-bg flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-3.5 h-3.5 text-sage-dk" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+          </span>
+          <span class="flex-1 text-left">Biología</span>
+          <svg class="w-3.5 h-3.5 text-muted transition-transform group-[.open]:rotate-180 chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+        <ul id="nav-bio" class="mt-1 space-y-0.5 pl-4 hidden">
+          <li>
+            <a href="#biologia/lupa" class="nav-link flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-muted hover:text-carbon hover:bg-panel transition-colors" data-module="biologia/lupa">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-lt" aria-hidden="true"></span>
+              Lupa Inmunológica
+            </a>
+          </li>
+          <li>
+            <a href="#biologia/defensas" class="nav-link flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-muted hover:text-carbon hover:bg-panel transition-colors" data-module="biologia/defensas">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-lt" aria-hidden="true"></span>
+              Defensas del Cuerpo
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- MÓDULO BITÁCORA -->
+      <div class="nav-group">
+        <button
+          class="nav-group-toggle w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium
+                 text-carbon-lt hover:bg-panel transition-colors group"
+          aria-expanded="false"
+          aria-controls="nav-bitacora"
+        >
+          <span class="w-6 h-6 rounded-md bg-gray-100 flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-3.5 h-3.5 text-carbon-lt" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+          </span>
+          <span class="flex-1 text-left">Bitácora</span>
+          <svg class="w-3.5 h-3.5 text-muted transition-transform group-[.open]:rotate-180 chevron" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+        <ul id="nav-bitacora" class="mt-1 space-y-0.5 pl-4 hidden">
+          <li>
+            <a href="#bitacora/cuaderno" class="nav-link flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm text-muted hover:text-carbon hover:bg-panel transition-colors" data-module="bitacora/cuaderno">
+              <span class="w-1.5 h-1.5 rounded-full bg-slate-lt" aria-hidden="true"></span>
+              Cuaderno de Lab.
+            </a>
+          </li>
+        </ul>
+      </div>
+      <!-- SEPARADOR -->
+      <div class="border-t border-border my-2 mx-1"></div>
+
+      <!-- MODO ESTUDIO -->
+      <a href="#estudiar"
+        class="nav-link flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-carbon-lt hover:bg-panel transition-colors"
+        data-module="estudiar"
+        aria-label="Modo Estudio: flashcards, resumen y quiz">
+        <span class="w-6 h-6 rounded-md bg-purple-50 flex items-center justify-center shrink-0" aria-hidden="true">
+          <svg class="w-3.5 h-3.5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 14l9-5-9-5-9 5 9 5zm0 0v6m0-6l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+          </svg>
+        </span>
+        <span class="flex-1">Modo Estudio</span>
+        <span class="text-xs font-bold text-purple-400 bg-purple-50 px-1.5 py-0.5 rounded-full">NUEVO</span>
+      </a>
+
+    </nav>
+
+    <!-- Botón Bitácora rápida -->
+    <div class="px-3 pb-4">
+      <button
+        id="btn-toggle-bitacora"
+        aria-label="Abrir bitácora científica"
+        aria-expanded="false"
+        aria-controls="bitacora-panel"
+        class="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-border bg-panel
+               text-sm text-muted hover:text-carbon hover:border-slate-lt transition-colors"
+      >
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+        </svg>
+        Bitácora Científica
+        <span id="bitacora-badge"
+          class="ml-auto hidden text-xs font-semibold bg-sage text-white rounded-full px-1.5 py-0.5 min-w-[1.25rem] text-center"
+          aria-label="Entradas guardadas"
+        >0</span>
+      </button>
+    </div>
+
+    <!-- Progreso del alumno -->
+    <div class="px-5 py-3 border-t border-border">
+      <p class="text-xs text-muted mb-2">Progreso del módulo</p>
+      <div class="space-y-1.5">
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-carbon-lt">Completado</span>
+          <span id="progress-pct" class="font-medium text-slate-acc">0%</span>
+        </div>
+        <div class="h-1.5 bg-panel rounded-full overflow-hidden" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso general">
+          <div id="progress-bar" class="h-full bg-sage transition-all duration-500" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── ÁREA CENTRAL ──────────────────────────────────── -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+    <!-- Topbar -->
+    <header class="h-12 bg-white border-b border-border flex items-center px-4 gap-3 shrink-0 z-20">
+      <!-- Botón expandir sidebar -->
+      <button
+        id="btn-expand-sidebar"
+        aria-label="Expandir menú lateral"
+        class="hidden p-1.5 rounded-md text-muted hover:bg-panel transition-colors"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+
+      <!-- Breadcrumb dinámico -->
+      <nav class="flex items-center gap-1.5 text-sm" aria-label="Ruta de navegación">
+        <span class="text-muted">Lab7</span>
+        <svg class="w-3 h-3 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+        </svg>
+        <span id="breadcrumb-module" class="font-medium text-carbon">Inicio</span>
+      </nav>
+
+      <div class="ml-auto flex items-center gap-2">
+        <!-- Indicador de guardado -->
+        <span id="save-indicator" class="hidden text-xs text-sage flex items-center gap-1" aria-live="polite" aria-atomic="true">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+          </svg>
+          Guardado
+        </span>
+        <!-- Reloj de sesión -->
+        <span id="session-timer" class="text-xs font-mono text-muted" aria-label="Tiempo de sesión" aria-live="polite">00:00</span>
+        <!-- Toggle modo oscuro -->
+        <button id="btn-dark-toggle" aria-label="Alternar modo oscuro"
+          title="Modo oscuro / claro"
+          class="p-1.5 rounded-md text-muted hover:bg-panel transition-colors ml-1">
+          <svg id="icon-moon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+          <svg id="icon-sun" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Zona de módulos -->
+    <main id="module-canvas" class="flex-1 overflow-y-auto overflow-x-hidden bg-cream p-6" role="main" aria-label="Contenido del módulo activo">
+
+      <!-- ── PANTALLA DE INICIO ──────────────────────── -->
+      <section id="view-home" class="module-view" aria-label="Pantalla de inicio">
+        <div class="max-w-4xl mx-auto">
+          <div class="mb-8">
+            <h1 class="text-2xl font-semibold text-carbon mb-2">Bienvenido al Laboratorio Digital</h1>
+            <p class="text-muted text-sm leading-relaxed max-w-xl">
+              Herramientas interactivas para explorar los contenidos de Ciencias Naturales de 7° Básico,
+              alineadas con el currículum MINEDUC. Selecciona un módulo en el panel izquierdo para comenzar.
+            </p>
+          </div>
+
+          <!-- Tarjetas de módulos -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <button data-nav="quimica/gases"
+              class="module-card text-left bg-white rounded-xl p-5 border border-border shadow-card
+                     hover:border-slate-lt hover:shadow-panel transition-all duration-300 group"
+              aria-label="Ir al módulo de Química: Comportamiento de la Materia"
+            >
+              <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5 text-slate-acc" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.153-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/>
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <p class="font-semibold text-sm text-carbon mb-0.5 group-hover:text-slate-acc transition-colors">Química</p>
+                  <p class="text-xs text-muted leading-relaxed">Comportamiento de la Materia · Gases Ideales · Mezclas</p>
+                  <div class="flex gap-1 mt-2">
+                    <span class="px-2 py-0.5 bg-blue-50 text-slate-acc text-xs rounded-full">Boyle</span>
+                    <span class="px-2 py-0.5 bg-blue-50 text-slate-acc text-xs rounded-full">Charles</span>
+                    <span class="px-2 py-0.5 bg-blue-50 text-slate-acc text-xs rounded-full">Gay-Lussac</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+
+            <button data-nav="fisica/fuerzas"
+              class="module-card text-left bg-white rounded-xl p-5 border border-border shadow-card
+                     hover:border-amber/50 hover:shadow-panel transition-all duration-300 group"
+              aria-label="Ir al módulo de Física: Fuerza y Ciencias de la Tierra"
+            >
+              <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-lg bg-amber-50 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5 text-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <p class="font-semibold text-sm text-carbon mb-0.5 group-hover:text-amber transition-colors">Física</p>
+                  <p class="text-xs text-muted leading-relaxed">Fuerza y Ciencias de la Tierra · Vectores · Tectónica</p>
+                  <div class="flex gap-1 mt-2">
+                    <span class="px-2 py-0.5 bg-amber-50 text-amber text-xs rounded-full">F=ma</span>
+                    <span class="px-2 py-0.5 bg-amber-50 text-amber text-xs rounded-full">Hooke</span>
+                    <span class="px-2 py-0.5 bg-amber-50 text-amber text-xs rounded-full">Placas</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+
+            <button data-nav="biologia/defensas"
+              class="module-card text-left bg-white rounded-xl p-5 border border-border shadow-card
+                     hover:border-sage hover:shadow-panel transition-all duration-300 group"
+              aria-label="Ir al módulo de Biología: Microorganismos y Salud"
+            >
+              <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-lg bg-sage-bg flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5 text-sage-dk" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <p class="font-semibold text-sm text-carbon mb-0.5 group-hover:text-sage-dk transition-colors">Biología</p>
+                  <p class="text-xs text-muted leading-relaxed">Microorganismos y Salud · Sistema Inmunológico</p>
+                  <div class="flex gap-1 mt-2">
+                    <span class="px-2 py-0.5 bg-sage-bg text-sage-dk text-xs rounded-full">Virus</span>
+                    <span class="px-2 py-0.5 bg-sage-bg text-sage-dk text-xs rounded-full">Inmunidad</span>
+                    <span class="px-2 py-0.5 bg-sage-bg text-sage-dk text-xs rounded-full">Barreras</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+
+            <button data-nav="bitacora/cuaderno"
+              class="module-card text-left bg-white rounded-xl p-5 border border-border shadow-card
+                     hover:border-carbon/30 hover:shadow-panel transition-all duration-300 group"
+              aria-label="Ir al Cuaderno de Laboratorio: Bitácora Científica"
+            >
+              <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-lg bg-gray-100 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5 text-carbon-lt" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <p class="font-semibold text-sm text-carbon mb-0.5 group-hover:text-carbon transition-colors">Bitácora Científica</p>
+                  <p class="text-xs text-muted leading-relaxed">OAH · Registrar hipótesis, datos y conclusiones</p>
+                  <div class="flex gap-1 mt-2">
+                    <span class="px-2 py-0.5 bg-gray-100 text-carbon-lt text-xs rounded-full">Hipótesis</span>
+                    <span class="px-2 py-0.5 bg-gray-100 text-carbon-lt text-xs rounded-full">Evidencia</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+          </div>
+
+            <!-- Tarjeta Modo Estudio -->
+            <button data-nav="estudiar"
+              class="module-card text-left bg-white rounded-xl p-5 border border-border shadow-card
+                     hover:border-purple-300 hover:shadow-panel transition-all duration-300 group col-span-1 sm:col-span-2"
+              aria-label="Ir al Modo Estudio: flashcards, resumen y quiz"
+            >
+              <div class="flex items-start gap-4">
+                <div class="w-10 h-10 rounded-lg bg-purple-50 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
+                      d="M12 14l9-5-9-5-9 5 9 5zm0 0v6m0-6l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/>
+                  </svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-2 mb-0.5">
+                    <p class="font-semibold text-sm text-carbon group-hover:text-purple-600 transition-colors">Modo Estudio</p>
+                    <span class="text-xs font-bold text-purple-500 bg-purple-50 px-1.5 py-0.5 rounded-full">NUEVO</span>
+                  </div>
+                  <p class="text-xs text-muted leading-relaxed">Repasa todos los contenidos con flashcards interactivas, resumen de fórmulas y quiz de práctica.</p>
+                  <div class="flex gap-1 mt-2">
+                    <span class="px-2 py-0.5 bg-purple-50 text-purple-600 text-xs rounded-full">🃏 Flashcards</span>
+                    <span class="px-2 py-0.5 bg-purple-50 text-purple-600 text-xs rounded-full">📋 Resumen</span>
+                    <span class="px-2 py-0.5 bg-purple-50 text-purple-600 text-xs rounded-full">🎯 Quiz</span>
+                  </div>
+                </div>
+              </div>
+            </button>
+
+          <!-- Fuentes bibliográficas -->
+          <details class="mt-8 bg-white rounded-xl border border-border shadow-card">
+            <summary class="px-5 py-4 cursor-pointer text-sm font-medium text-carbon flex items-center gap-2 select-none list-none">
+              <svg class="w-4 h-4 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+              </svg>
+              Bibliografía y Referencias (20 fuentes)
+            </summary>
+            <div class="px-5 pb-5 border-t border-border mt-0">
+              <ol class="mt-4 space-y-2 text-xs text-muted leading-relaxed list-decimal list-inside">
+                <li>MINEDUC. (2015). <em>Bases Curriculares 7° Básico a 2° Medio: Ciencias Naturales.</em> Santiago, Chile.</li>
+                <li>UCE. (2020). <em>Priorización Curricular COVID-19: Ciencias Naturales.</em> MINEDUC, Chile.</li>
+                <li>MINEDUC. (2016). <em>Programa de Estudio Ciencias Naturales 7° Básico.</em> Decreto Exento N° 628/2016.</li>
+                <li>Chang, R. & Goldsby, K. A. (2013). <em>Química</em> (11a ed.). McGraw-Hill. [Leyes de gases ideales y TCM].</li>
+                <li>Hewitt, P. G. (2007). <em>Física conceptual</em> (10a ed.). Pearson Educación. [Vectores, Fuerza, Hooke].</li>
+                <li>Tarbuck, E. J. & Lutgens, F. K. (2005). <em>Ciencias de la Tierra</em> (8a ed.). Pearson. [Tectónica de placas].</li>
+                <li>Curtis, H. et al. (2008). <em>Biología</em> (7a ed.). Editorial Médica Panamericana.</li>
+                <li>Abbas, A. K., Lichtman, A. H. & Pillai, S. (2015). <em>Inmunología celular y molecular</em> (8a ed.). Elsevier.</li>
+                <li>OMS. (2021). <em>Infecciones de transmisión sexual.</em> Datos y cifras.</li>
+                <li>Centro Sismológico Nacional (CSN), U. de Chile. Reportes sobre la Placa de Nazca y subducción.</li>
+                <li>Gowin, D. B. & Alvarez, M. C. (2005). <em>The art of educating with V diagrams.</em> Cambridge University Press.</li>
+                <li>Ley de Boyle-Mariotte: $P_1V_1 = P_2V_2$ (a temperatura constante).</li>
+                <li>Ley de Charles: $\frac{V_1}{T_1} = \frac{V_2}{T_2}$ (a presión constante).</li>
+                <li>Ley de Gay-Lussac: $\frac{P_1}{T_1} = \frac{P_2}{T_2}$ (a volumen constante).</li>
+                <li>Segunda Ley de Newton: $F = m \cdot a$ (principio fundamental de la dinámica).</li>
+                <li>Ley de Hooke: $F = -k \cdot x$ (fuerza elástica restauradora).</li>
+                <li>Clasificación de la materia: Sustancias puras vs. mezclas homogéneas y heterogéneas.</li>
+                <li>MINSAL, Gobierno de Chile. Estrategia Nacional de Salud y prevención del VIH/SIDA.</li>
+                <li>OMM. Dinámica atmosférica, presión y variables climáticas.</li>
+                <li>WCAG 2.1. W3C. <em>Web Content Accessibility Guidelines.</em> Estándares de accesibilidad web.</li>
+              </ol>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ── VISTAS DE MÓDULOS (se inyectan dinámicamente) ── -->
+      <section id="view-quimica-gases"    class="module-view hidden" aria-label="Simulador de Gases Ideales"></section>
+      <section id="view-quimica-mezclas"  class="module-view hidden" aria-label="Mesa de Separación de Mezclas"></section>
+      <section id="view-fisica-fuerzas"   class="module-view hidden" aria-label="Laboratorio de Fuerzas"></section>
+      <section id="view-fisica-tectonico" class="module-view hidden" aria-label="Visor Tectónico"></section>
+      <section id="view-biologia-lupa"    class="module-view hidden" aria-label="Lupa Inmunológica"></section>
+      <section id="view-biologia-defensas"class="module-view hidden" aria-label="Defensas del Cuerpo"></section>
+      <section id="view-bitacora-cuaderno"class="module-view hidden" aria-label="Cuaderno de Laboratorio"></section>
+      <section id="view-estudiar"         class="module-view hidden" aria-label="Modo Estudio"></section>
+
+    </main>
+  </div>
+
+  <!-- ── PANEL BITÁCORA LATERAL (persistente) ────────── -->
+  <aside
+    id="bitacora-panel"
+    role="complementary"
+    aria-label="Bitácora científica"
+    class="bitacora-transition fixed right-0 top-0 h-full w-80 bg-white border-l border-border shadow-panel
+           z-40 flex flex-col translate-x-full"
+  >
+    <div class="flex items-center gap-3 px-4 py-4 border-b border-border shrink-0">
+      <svg class="w-4 h-4 text-carbon-lt" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+          d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+      </svg>
+      <h2 class="font-semibold text-sm text-carbon flex-1">Bitácora Científica</h2>
+      <button id="btn-close-bitacora" aria-label="Cerrar bitácora"
+        class="p-1 rounded-md text-muted hover:bg-panel transition-colors">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Formulario bitácora -->
+    <div id="bitacora-form" class="flex-1 overflow-y-auto p-4 space-y-4"></div>
+
+    <!-- Entradas guardadas -->
+    <div class="border-t border-border shrink-0">
+      <button id="btn-show-entries" class="w-full px-4 py-3 text-xs font-medium text-muted hover:text-carbon hover:bg-panel transition-colors flex items-center gap-2">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+        </svg>
+        Ver entradas guardadas
+      </button>
+      <div id="bitacora-entries" class="hidden max-h-48 overflow-y-auto px-4 pb-4 space-y-2"></div>
+    </div>
+  </aside>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     MODAL GLOBAL (feedback, errores, confirmaciones)
+════════════════════════════════════════════════════════════ -->
+<div
+  id="modal-overlay"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modal-title"
+  aria-describedby="modal-body"
+  class="fixed inset-0 bg-carbon/30 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4"
+>
+  <div id="modal-box"
+    class="bg-white rounded-xl shadow-panel border border-border w-full max-w-sm p-6 animate-modal">
+    <div class="flex items-start gap-3 mb-4">
+      <div id="modal-icon" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0"></div>
+      <div class="min-w-0">
+        <h3 id="modal-title" class="font-semibold text-carbon text-sm"></h3>
+        <p id="modal-body" class="text-xs text-muted mt-1 leading-relaxed"></p>
+      </div>
+    </div>
+    <button id="modal-close"
+      class="w-full py-2 px-4 bg-panel rounded-lg text-sm font-medium text-carbon-lt
+             hover:bg-border transition-colors focus:outline-none focus:ring-2 focus:ring-slate-acc">
+      Entendido
+    </button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     SCRIPTS (orden importa: state → utils → modules → app)
+════════════════════════════════════════════════════════════ -->
+<script type="module" src="src/js/state.js"></script>
+<script type="module" src="src/js/utils/api.js"></script>
+<script type="module" src="src/js/utils/miniCharts.js"></script>
+<script type="module" src="src/js/modules/quimica/gasesIdeales.js"></script>
+<script type="module" src="src/js/modules/quimica/mesaSeparacion.js"></script>
+<script type="module" src="src/js/modules/fisica/laboratorioFuerzas.js"></script>
+<script type="module" src="src/js/modules/fisica/visorTectonico.js"></script>
+<script type="module" src="src/js/modules/biologia/lupaInmunologica.js"></script>
+<script type="module" src="src/js/modules/biologia/defensasCuerpo.js"></script>
+<script type="module" src="src/js/modules/bitacora/cuaderno.js"></script>
+<script type="module" src="src/js/modules/estudiar/estudio.js"></script>
+<script type="module" src="src/js/router.js"></script>
+<script type="module" src="src/js/app.js"></script>
+
+</body>
+</html>

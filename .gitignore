@@ -1,0 +1,30 @@
+# Backend Python (no funciona en GitHub Pages)
+backend/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.env
+venv/
+.venv/
+
+# Servidor local
+serve.py
+START.md
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Node (si se usa algún día)
+node_modules/
+npm-debug.log
+
+# Logs
+*.log
